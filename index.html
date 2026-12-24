@@ -692,6 +692,31 @@
 
     window.setActivePartner = setActivePartner;
     window.closeSyncModal = closeSyncModal;
+
+    function getCurrentPartnerKey() {
+      return state.activePartner === 'katie' ? 'katie' : 'matt';
+    }
+
+    function scoreTrust(p) {
+      const ans = state.data[p].quizzes.trust.answers || {};
+      const count = Object.keys(ans).length;
+      let sum = 0;
+      for (let i = 1; i <= 42; i++) {
+        const v = ans[i];
+        if (!v) continue;
+        sum += TRUST_REVERSE.has(i) ? (6 - v) : v;
+      }
+      return { count, total: 42, complete: count === 42, score: sum, pct: Math.round((sum / 210) * 100) };
+    }
+
+    function scoreNSO(p) {
+      const ans = state.data[p].quizzes.nso.answers || {};
+      const count = Object.keys(ans).length;
+      const trues = Object.values(ans).filter(v => v === true).length;
+      const pct = Math.round((trues / 20) * 100);
+      return { count, total: 20, complete: count === 20, score: pct, trues, warning: pct > 40 };
+    }
+    
     function scoreBetrayal(p) {
        const ans = state.data[p].quizzes.betrayal.answers || {};
        const count = Object.keys(ans).length;
@@ -1726,71 +1751,7 @@
     // =========================================================================
     // COMPARE TOGETHER VIEW
     // =========================================================================
-    function renderCompareView() {
-      const mT = scoreTrust('matt'), kT = scoreTrust('katie');
-      const mN = scoreNSO('matt'), kN = scoreNSO('katie');
-      const mB = scoreBetrayal('matt'), kB = scoreBetrayal('katie');
-      const mS = scoreSex('matt'), kS = scoreSex('katie');
-      const mSt = scoreStory('matt'), kSt = scoreStory('katie');
-      const mR = scoreRealThing('matt'), kR = scoreRealThing('katie');
 
-      const rows = [
-        { title: 'Trust Metric', mVal: mT.complete ? `${mT.score}/210` : '—', kVal: kT.complete ? `${kT.score}/210` : '—', mPct: mT.complete ? mT.pct : 0, kPct: kT.complete ? kT.pct : 0, diff: (mT.complete && kT.complete) ? Math.abs(mT.pct - kT.pct) : null },
-        { title: 'Negative Sentiment Override', mVal: mN.complete ? `${mN.score}%` : '—', kVal: kN.complete ? `${kN.score}%` : '—', mPct: mN.complete ? mN.score : 0, kPct: kN.complete ? kN.score : 0, diff: (mN.complete && kN.complete) ? Math.abs(mN.score - kN.score) : null },
-        { title: 'Sexual Satisfaction', mVal: mS.complete ? `${mS.score}%` : '—', kVal: kS.complete ? `${kS.score}%` : '—', mPct: mS.complete ? mS.score : 0, kPct: kS.complete ? kS.score : 0, diff: (mS.complete && kS.complete) ? Math.abs(mS.score - kS.score) : null },
-        { title: 'My Story of Us', mVal: mSt.complete ? `${mSt.score}%` : '—', kVal: kSt.complete ? `${kSt.score}%` : '—', mPct: mSt.complete ? mSt.score : 0, kPct: kSt.complete ? kSt.score : 0, diff: (mSt.complete && kSt.complete) ? Math.abs(mSt.score - kSt.score) : null },
-        { title: '"Is This the Real Thing?"', mVal: mR.complete ? `${mR.score}/600` : '—', kVal: kR.complete ? `${kR.score}/600` : '—', mPct: mR.complete ? mR.pct : 0, kPct: kR.complete ? kR.pct : 0, diff: (mR.complete && kR.complete) ? Math.abs(mR.pct - kR.pct) : null },
-      ];
-
-      const compared = rows.filter(r => r.diff !== null).sort((a,b) => a.diff - b.diff);
-      const best = compared.length ? compared[0] : null;
-      const gap = compared.length > 1 ? compared[compared.length - 1] : null;
-
-      return `
-        <div class="space-y-5">
-          <div>
-            <h2 class="font-serif text-2xl font-semibold text-ink">Compare Together</h2>
-            <p class="text-xs text-muted mt-0.5">Side-by-side insights for Matt &amp; Katie. Use "Share / Sync" to merge results from two phones.</p>
-          </div>
-
-          ${best ? `<div class="grid sm:grid-cols-2 gap-3">
-            <div class="bg-sageLight border border-sage/20 rounded-3xl p-4">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-sage">Biggest Alignment</p>
-              <p class="font-serif text-lg font-semibold text-ink mt-0.5">${best.title}</p>
-              <p class="text-xs text-muted mt-1">Only ${best.diff}% difference between Matt (${best.mVal}) and Katie (${best.kVal}).</p>
-            </div>
-            ${gap ? `<div class="bg-rosewoodLight border border-rosewood/20 rounded-3xl p-4">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-rosewood">Worth Discussing</p>
-              <p class="font-serif text-lg font-semibold text-ink mt-0.5">${gap.title}</p>
-              <p class="text-xs text-muted mt-1">${gap.diff}% gap — a great topic to explore using the Intimate Conversations Toolkit.</p>
-            </div>` : ''}
-          </div>` : `<div class="bg-white rounded-3xl p-6 border border-creamDark text-center">
-            <p class="text-sm font-medium text-ink">Complete at least one quiz for both Matt and Katie to unlock alignment insights.</p>
-          </div>`}
-
-          <div class="space-y-3">
-            ${rows.map(r => `
-              <div class="bg-white rounded-3xl p-4 border border-creamDark shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                  <h3 class="font-serif font-semibold text-base text-ink">${r.title}</h3>
-                  ${r.diff !== null ? `<span class="text-[11px] font-medium text-muted">Gap: ${r.diff}%</span>` : ''}
-                </div>
-                <div class="space-y-2">
-                  <div>
-                    <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-sage">Matt</span><span class="font-semibold text-ink">${r.mVal}</span></div>
-                    <div class="h-2.5 bg-creamDark rounded-full overflow-hidden"><div class="h-full bg-sage rounded-full" style="width:${r.mPct}%"></div></div>
-                  </div>
-                  <div>
-                    <div class="flex justify-between text-xs mb-1"><span class="font-semibold text-rosewood">Katie</span><span class="font-semibold text-ink">${r.kVal}</span></div>
-                    <div class="h-2.5 bg-creamDark rounded-full overflow-hidden"><div class="h-full bg-rosewood rounded-full" style="width:${r.kPct}%"></div></div>
-                  </div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
 
     // =========================================================================
     // SHARE / SYNC MODAL FUNCTIONS
