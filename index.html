@@ -300,7 +300,7 @@
     };
 
     window.__pushRemoteData = async (payload) => {
-      if (!fbDb || !window.__fbUser) return;
+      if (!fbDb || !window.__fbUser || !payload || typeof payload !== 'object') return;
       try {
         const docRef = doc(fbDb, 'workbook', 'matt_katie_shared');
         await setDoc(docRef, payload, { merge: true });
@@ -692,6 +692,10 @@
 
     window.setActivePartner = setActivePartner;
     window.closeSyncModal = closeSyncModal;
+    function scoreBetrayal(p) {
+       const ans = state.data[p].quizzes.betrayal.answers || {};
+       const count = Object.keys(ans).length;
+       let highCount = 0;
       for (let i = 1; i <= 30; i++) {
         const v = ans[i]; // 1=SD .. 5=SA
         if (!v) continue;
@@ -699,6 +703,8 @@
         const scored = item.dir === 'pos' ? v : (6 - v);
         if (scored === 4 || scored === 5) highCount++;
       }
+
+    
       const pct = Math.round((highCount / 30) * 100);
       return { count, total: 30, complete: count === 30, highCount, pct, passed: highCount < 10, severe: highCount > 15 && pct > 70 };
     }
