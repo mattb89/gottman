@@ -194,18 +194,18 @@
     // FIREBASE CONFIGURATION (Replace these placeholders with your own keys)
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyDIwrBL-12Eii9L7_01kQYsD3D0Gxn4Jjk",
+      authDomain: "gottman-81ae9.firebaseapp.com",
+      projectId: "gottman-81ae9",
+      storageBucket: "gottman-81ae9.firebasestorage.app",
+      messagingSenderId: "649314481585",
+      appId: "1:649314481585:web:03e0bb7e9e93daf210f990"
     };
 
     // Map your two exact Gmail addresses to 'matt' and 'katie'
     const PARTNER_MAP = {
-      "matt@gmail.com": "matt",
-      "katie@gmail.com": "katie"
+      "matthew.banuelos00@gmail.com": "matt",
+      "klstashak@gmail.com": "katie"
     };
     const ALLOWED_EMAILS = Object.keys(PARTNER_MAP).map(e => e.toLowerCase());
     const IS_FIREBASE_CONFIGURED = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
